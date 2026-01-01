@@ -5,175 +5,356 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
   <title>Cyber Shield (Chapter 2) – GBL Quiz Shooter</title>
   <style>
-    :root { --bg:#0b1020; --panel:#111a33; --text:#e9eefc; --muted:#aebbe6; --good:#1fdd7a; --bad:#ff5a6b; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); }
-    .wrap { max-width:1100px; margin:0 auto; padding:12px; }
-    .topbar {
-      display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
-      background:var(--panel); border-radius:12px; padding:10px 12px;
-      border:1px solid rgba(255,255,255,0.08);
-    }
-    .top-left { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-    .stat { font-size:14px; color:var(--muted); }
-    .stat b { color:var(--text); font-weight:700; }
-    .pid { display:flex; gap:8px; align-items:center; }
-    input[type="text"] {
-      background:#0c1430; color:var(--text); border:1px solid rgba(255,255,255,0.12);
-      border-radius:10px; padding:8px 10px; outline:none; width:180px;
-    }
-    button {
-      background:#1a2a5f; color:var(--text); border:1px solid rgba(255,255,255,0.14);
-      padding:8px 10px; border-radius:10px; cursor:pointer;
-    }
-    button:hover { filter:brightness(1.05); }
-    .row { display:grid; grid-template-columns: 1fr 320px; gap:12px; margin-top:12px; }
-    @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+    :root{
+      --bg:#060914;
+      --panel:#0c1533;
+      --panel2:#0a1230;
+      --text:#f4f7ff;
+      --muted:#b8c6ff;
 
-    .gamePanel {
-      background:var(--panel); border-radius:12px; border:1px solid rgba(255,255,255,0.08);
-      overflow:hidden; position:relative;
+      --neon1:#37f3ff;
+      --neon2:#8b5cff;
+      --neon3:#2cff86;
+      --neon4:#ffcc33;
+      --danger:#ff4d6d;
+      --good:#28ff91;
+      --border:rgba(255,255,255,0.14);
     }
-    .questionBar {
-      padding:12px 12px 10px; border-bottom:1px solid rgba(255,255,255,0.08);
-      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0));
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: radial-gradient(circle at 20% 10%, rgba(55,243,255,0.10), transparent 40%),
+                  radial-gradient(circle at 80% 65%, rgba(139,92,255,0.12), transparent 45%),
+                  linear-gradient(180deg, #050611, var(--bg));
+      color:var(--text);
     }
-    .qtitle { font-size:14px; color:var(--muted); margin-bottom:6px; }
-    .qtext { font-size:16px; line-height:1.35; }
-    .arena {
-      height:520px; position:relative; touch-action:manipulation;
+
+    .wrap{max-width:1100px;margin:0 auto;padding:12px;}
+
+    .topbar{
+      display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+      background:linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.10));
+      border-radius:14px;padding:10px 12px;border:1px solid var(--border);
+      box-shadow:0 12px 28px rgba(0,0,0,0.35);
+      backdrop-filter: blur(6px);
+    }
+
+    .top-left{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+    .stat{font-size:14px;color:var(--muted);}
+    .stat b{color:var(--text);font-weight:800;}
+    .pid{display:flex;gap:8px;align-items:center;}
+
+    input[type="text"]{
+      background:rgba(10,18,48,0.9);
+      color:var(--text);
+      border:1px solid rgba(55,243,255,0.25);
+      border-radius:12px;
+      padding:8px 10px;
+      outline:none;width:190px;
+      box-shadow: 0 0 0 2px rgba(55,243,255,0.08) inset;
+    }
+    input[type="text"]:focus{
+      border-color: rgba(55,243,255,0.55);
+      box-shadow: 0 0 0 3px rgba(55,243,255,0.16);
+    }
+
+    button{
+      background: linear-gradient(180deg, rgba(55,243,255,0.18), rgba(139,92,255,0.18));
+      color:var(--text);
+      border:1px solid rgba(255,255,255,0.16);
+      padding:9px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+    }
+    button:hover{filter:brightness(1.08);}
+    .danger{
+      background: linear-gradient(180deg, rgba(255,77,109,0.25), rgba(139,92,255,0.12));
+      border-color: rgba(255,77,109,0.35);
+    }
+
+    .row{display:grid;grid-template-columns:1fr 320px;gap:12px;margin-top:12px;}
+    @media (max-width: 900px){.row{grid-template-columns:1fr;}}
+
+    .gamePanel{
+      background:linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.10));
+      border-radius:14px;border:1px solid var(--border);
+      overflow:hidden;position:relative;
+      box-shadow:0 16px 40px rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Brighter question area */
+    .questionBar{
+      padding:14px 14px 12px;
+      border-bottom:1px solid rgba(255,255,255,0.10);
       background:
-        radial-gradient(circle at 20% 20%, rgba(62,95,255,0.15), transparent 45%),
-        radial-gradient(circle at 80% 65%, rgba(0,255,165,0.10), transparent 50%),
+        radial-gradient(circle at 20% 30%, rgba(55,243,255,0.18), transparent 55%),
+        radial-gradient(circle at 80% 30%, rgba(139,92,255,0.18), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.18));
+    }
+    .qtitle{
+      font-size:13px;
+      color:#dfe7ff;
+      opacity:0.95;
+      margin-bottom:6px;
+      letter-spacing:0.2px;
+    }
+    .qtext{
+      font-size:18px;
+      line-height:1.35;
+      font-weight:850;
+      color:#ffffff;
+      text-shadow: 0 2px 14px rgba(55,243,255,0.18);
+    }
+
+    .arena{
+      height:540px;
+      position:relative;
+      touch-action:manipulation;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(55,243,255,0.14), transparent 45%),
+        radial-gradient(circle at 85% 65%, rgba(139,92,255,0.16), transparent 50%),
+        radial-gradient(circle at 60% 30%, rgba(44,255,134,0.10), transparent 48%),
         linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0));
     }
-    @media (max-width: 600px) { .arena { height:520px; } }
 
-    .target {
-      position:absolute; width:180px; min-height:56px; padding:10px 12px;
-      border-radius:999px; display:flex; align-items:center; justify-content:center;
-      text-align:center; user-select:none; -webkit-user-select:none;
-      background:rgba(12, 20, 48, 0.92);
+    /* Targets: brighter, more visible, glowing */
+    .target{
+      position:absolute;
+      width:210px;
+      min-height:64px;
+      padding:10px 14px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      user-select:none;-webkit-user-select:none;
+
+      font-size:15px;
+      font-weight:900;
+      line-height:1.15;
+      color:#06122d;
+
       border:1px solid rgba(255,255,255,0.18);
-      box-shadow: 0 10px 20px rgba(0,0,0,0.25);
-      font-size:14px; line-height:1.2;
-    }
-    @media (max-width: 420px) { .target { width:160px; font-size:13px; } }
+      box-shadow:
+        0 16px 30px rgba(0,0,0,0.32),
+        0 0 0 3px rgba(255,255,255,0.10) inset,
+        0 0 24px rgba(55,243,255,0.22);
 
-    .crosshair {
-      position:absolute; width:34px; height:34px; border-radius:50%;
-      border:2px solid rgba(233,238,252,0.65);
+      transform: translateZ(0);
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    .target:hover{transform:scale(1.03);filter:brightness(1.05);}
+
+    /* Color variants (cycle across 4 targets) */
+    .t0{ background: linear-gradient(180deg, rgba(55,243,255,1), rgba(55,243,255,0.75)); }
+    .t1{ background: linear-gradient(180deg, rgba(139,92,255,1), rgba(139,92,255,0.72)); color:#0b0820;}
+    .t2{ background: linear-gradient(180deg, rgba(44,255,134,1), rgba(44,255,134,0.75)); }
+    .t3{ background: linear-gradient(180deg, rgba(255,204,51,1), rgba(255,204,51,0.78)); }
+
+    @media (max-width: 420px){
+      .target{width:180px;font-size:14px;min-height:60px;}
+      .arena{height:560px;}
+      .qtext{font-size:17px;}
+    }
+
+    /* Tank + barrel (bottom) */
+    .tank{
+      position:absolute;
+      left:50%;
+      bottom:14px;
+      transform:translateX(-50%);
+      width:190px;
+      height:82px;
       pointer-events:none;
-      transform: translate(-50%,-50%);
-      box-shadow:0 0 0 2px rgba(0,0,0,0.25) inset;
-      display:none;
+      filter: drop-shadow(0 18px 26px rgba(0,0,0,0.55));
     }
-    .crosshair::before, .crosshair::after {
-      content:""; position:absolute; background:rgba(233,238,252,0.65);
-    }
-    .crosshair::before { width:2px; height:18px; left:50%; top:50%; transform:translate(-50%,-50%); }
-    .crosshair::after  { height:2px; width:18px; left:50%; top:50%; transform:translate(-50%,-50%); }
 
-    .sidePanel {
-      background:var(--panel); border-radius:12px; border:1px solid rgba(255,255,255,0.08);
+    .tank-body{
+      position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+      width:180px;height:52px;border-radius:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(0,0,0,0.20)),
+                  linear-gradient(90deg, rgba(55,243,255,0.20), rgba(139,92,255,0.20));
+      border:1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 0 24px rgba(55,243,255,0.18);
+    }
+
+    .tank-track{
+      position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);
+      width:188px;height:20px;border-radius:12px;
+      background: rgba(6,12,26,0.85);
+      border:1px solid rgba(255,255,255,0.10);
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.3) inset;
+    }
+
+    .tank-turret{
+      position:absolute;left:50%;bottom:28px;transform:translateX(-50%);
+      width:78px;height:40px;border-radius:16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,0,0,0.25));
+      border:1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 0 18px rgba(139,92,255,0.18);
+    }
+
+    .barrel{
+      position:absolute;
+      left:50%;
+      bottom:46px;
+      width:110px;
+      height:10px;
+      transform-origin: 10px 50%;
+      transform: translateX(-10px) rotate(0deg);
+      border-radius:10px;
+      background: linear-gradient(90deg, rgba(55,243,255,0.95), rgba(139,92,255,0.95));
+      box-shadow: 0 0 24px rgba(55,243,255,0.35);
+      border:1px solid rgba(255,255,255,0.18);
+    }
+
+    .muzzle{
+      position:absolute;
+      right:-6px;
+      top:50%;
+      transform:translateY(-50%);
+      width:16px;height:16px;border-radius:50%;
+      background: radial-gradient(circle at 35% 35%, #fff, rgba(55,243,255,0.85), rgba(139,92,255,0.75));
+      box-shadow: 0 0 22px rgba(55,243,255,0.55);
+      border:1px solid rgba(255,255,255,0.18);
+    }
+
+    /* Shot beam */
+    .beam{
+      position:absolute;
+      height:4px;
+      transform-origin: 0 50%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(55,243,255,0.80), rgba(139,92,255,0.75));
+      box-shadow: 0 0 18px rgba(55,243,255,0.55);
+      border-radius:6px;
+      opacity:0;
+      pointer-events:none;
+    }
+    .beam.show{
+      opacity:1;
+      animation: beamFade 220ms ease-out forwards;
+    }
+    @keyframes beamFade{
+      0%{opacity:1}
+      100%{opacity:0}
+    }
+
+    .sidePanel{
+      background:linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.12));
+      border-radius:14px;border:1px solid var(--border);
       padding:12px;
+      box-shadow:0 16px 40px rgba(0,0,0,0.35);
+      backdrop-filter: blur(6px);
     }
-    .cardTitle { font-weight:700; margin:0 0 8px; }
-    .small { font-size:13px; color:var(--muted); line-height:1.35; }
-    .feedback {
-      margin-top:10px; padding:10px; border-radius:10px;
-      background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.10);
-      min-height:74px;
+    .cardTitle{font-weight:900;margin:0 0 8px;}
+    .small{font-size:13px;color:var(--muted);line-height:1.35;}
+
+    .feedback{
+      margin-top:10px;padding:10px;border-radius:12px;
+      background:rgba(0,0,0,0.20);
+      border:1px solid rgba(255,255,255,0.10);
+      min-height:80px;
     }
-    .badge { display:inline-block; padding:4px 8px; border-radius:999px; font-size:12px; margin-right:6px; }
-    .ok { background: rgba(31,221,122,0.15); border:1px solid rgba(31,221,122,0.35); color: var(--good); }
-    .no { background: rgba(255,90,107,0.12); border:1px solid rgba(255,90,107,0.35); color: var(--bad); }
-    .divider { height:1px; background:rgba(255,255,255,0.08); margin:12px 0; }
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;margin-right:6px;font-weight:900;}
+    .ok{background: rgba(40,255,145,0.14); border:1px solid rgba(40,255,145,0.35); color: var(--good); }
+    .no{background: rgba(255,77,109,0.14); border:1px solid rgba(255,77,109,0.35); color: var(--danger); }
 
-    .toggle { display:flex; gap:8px; align-items:center; margin-top:8px; }
-    .toggle input { transform: scale(1.1); }
-
-    .footerBtns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-    .danger { background:#4a1830; }
+    .divider{height:1px;background:rgba(255,255,255,0.08);margin:12px 0;}
+    .toggle{display:flex;gap:8px;align-items:center;margin-top:8px;}
+    .toggle input{transform:scale(1.1);}
+    .footerBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="top-left">
-        <div class="pid">
-          <span class="stat">Player ID:</span>
-          <input id="playerId" type="text" placeholder="Enter ID (roll no.)" />
-        </div>
-        <div class="stat">Score: <b id="score">0</b></div>
-        <div class="stat">Lives: <b id="lives">3</b></div>
-        <div class="stat">Level: <b id="level">1</b></div>
-        <div class="stat">Time: <b id="time">0</b>s</div>
+<div class="wrap">
+  <div class="topbar">
+    <div class="top-left">
+      <div class="pid">
+        <span class="stat">Player ID:</span>
+        <input id="playerId" type="text" placeholder="Enter ID (roll no.)" />
       </div>
-      <div class="top-right">
-        <button id="btnStart">Start</button>
-        <button id="btnReset" class="danger">Reset</button>
-      </div>
+      <div class="stat">Score: <b id="score">0</b></div>
+      <div class="stat">Lives: <b id="lives">3</b></div>
+      <div class="stat">Level: <b id="level">1</b></div>
+      <div class="stat">Time: <b id="time">0</b>s</div>
     </div>
-
-    <div class="row">
-      <div class="gamePanel">
-        <div class="questionBar">
-          <div class="qtitle" id="qmeta">Chapter 2 • Tap the correct option target</div>
-          <div class="qtext" id="qtext">Press Start to begin.</div>
-        </div>
-        <div class="arena" id="arena">
-          <div class="crosshair" id="crosshair"></div>
-          <!-- targets injected here -->
-        </div>
-      </div>
-
-      <div class="sidePanel">
-        <h3 class="cardTitle">Controls & Logs</h3>
-        <div class="small">
-          Tap (mobile) or click (desktop) on the option bubbles. This is a learning game (non-violent):
-          you are “tagging” the correct answer.
-        </div>
-
-        <div class="feedback" id="feedbackBox">
-          <span class="badge" style="opacity:.75;border:1px solid rgba(255,255,255,0.14);color:var(--muted);background:rgba(255,255,255,0.04);">Feedback</span>
-          <div class="small" id="feedbackText">Feedback will appear here after each attempt.</div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="toggle">
-          <input id="toggleFeedback" type="checkbox" checked />
-          <label for="toggleFeedback" class="small">Show feedback</label>
-        </div>
-
-        <div class="toggle">
-          <input id="toggleShuffle" type="checkbox" checked />
-          <label for="toggleShuffle" class="small">Shuffle questions</label>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="footerBtns">
-          <button id="btnExport">Export CSV</button>
-          <button id="btnCopyJSON">Copy Logs JSON</button>
-          <button id="btnSkip">Skip Question</button>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="small">
-          Instructor note: You can replace or extend <b>questionBank</b> in the code.
-          You can also load externally later (Google Sheet/JSON URL) if needed.
-        </div>
-      </div>
+    <div class="top-right">
+      <button id="btnStart">Start</button>
+      <button id="btnReset" class="danger">Reset</button>
     </div>
   </div>
 
+  <div class="row">
+    <div class="gamePanel">
+      <div class="questionBar">
+        <div class="qtitle" id="qmeta">Chapter 2 • Tap the correct option target</div>
+        <div class="qtext" id="qtext">Press Start to begin.</div>
+      </div>
+
+      <div class="arena" id="arena">
+        <!-- laser beam -->
+        <div class="beam" id="beam"></div>
+
+        <!-- tank -->
+        <div class="tank" aria-hidden="true">
+          <div class="barrel" id="barrel"><div class="muzzle"></div></div>
+          <div class="tank-turret"></div>
+          <div class="tank-body"></div>
+          <div class="tank-track"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidePanel">
+      <h3 class="cardTitle">Controls & Logs</h3>
+      <div class="small">
+        Tap (mobile) or click (desktop) on the bright option bubbles. This is a learning game (non-violent):
+        you are tagging the correct answer.
+      </div>
+
+      <div class="feedback" id="feedbackBox">
+        <span class="badge" style="opacity:.85;border:1px solid rgba(255,255,255,0.14);color:var(--muted);background:rgba(255,255,255,0.04);">Feedback</span>
+        <div class="small" id="feedbackText">Feedback will appear here after each attempt.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="toggle">
+        <input id="toggleFeedback" type="checkbox" checked />
+        <label for="toggleFeedback" class="small">Show feedback</label>
+      </div>
+
+      <div class="toggle">
+        <input id="toggleShuffle" type="checkbox" checked />
+        <label for="toggleShuffle" class="small">Shuffle questions</label>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="footerBtns">
+        <button id="btnExport">Export CSV</button>
+        <button id="btnCopyJSON">Copy Logs JSON</button>
+        <button id="btnSkip">Skip Question</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="small">
+        Instructor note: You can replace/extend <b>questionBank</b>. External loading (Google Sheet/JSON URL) can be added later.
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 /* =========================
-   Chapter 2 Question Bank
-   Prepared from your Chapter 2 PDF
+   Chapter 2 Question Bank (from your PDF)
    ========================= */
 const questionBank = [
   {
@@ -409,9 +590,9 @@ const questionBank = [
 const config = {
   baseLives: 3,
   levelRules: [
-    { level: 1, time: 20, speed: 0.8 },
-    { level: 2, time: 15, speed: 1.1 },
-    { level: 3, time: 12, speed: 1.35 }
+    { level: 1, time: 20, speed: 0.85 },
+    { level: 2, time: 15, speed: 1.15 },
+    { level: 3, time: 12, speed: 1.45 }
   ],
   pointsCorrect: 10,
   pointsWrong: -2,
@@ -440,22 +621,20 @@ let state = {
 
 const el = (id) => document.getElementById(id);
 const arena = el("arena");
-const crosshair = el("crosshair");
+const barrel = el("barrel");
+const beam = el("beam");
 
 function uuid() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
     const r = (Math.random()*16)|0, v = c==="x"?r:(r&0x3|0x8); return v.toString(16);
   });
 }
-
 function nowISO(){ return new Date().toISOString(); }
 
 function getLevelRule(level){
   const exact = config.levelRules.find(r => r.level === level);
-  if (exact) return exact;
-  return config.levelRules[config.levelRules.length - 1];
+  return exact || config.levelRules[config.levelRules.length - 1];
 }
-
 function shuffle(arr){
   const a = arr.slice();
   for(let i=a.length-1;i>0;i--){
@@ -486,12 +665,24 @@ function setFeedback(ok, text){
   box.style.opacity = "1";
   fb.textContent = text;
 
-  // set badge style
-  const badges = box.querySelectorAll(".badge");
-  if (badges && badges[0]) {
-    badges[0].className = "badge " + (ok ? "ok" : "no");
-    badges[0].textContent = ok ? "Correct" : "Wrong";
+  const badge = box.querySelector(".badge");
+  if (badge) {
+    badge.className = "badge " + (ok ? "ok" : "no");
+    badge.textContent = ok ? "Correct" : "Wrong";
   }
+}
+
+function neutralFeedback(text){
+  const box = el("feedbackBox");
+  const fb = el("feedbackText");
+  const badge = box.querySelector(".badge");
+  box.style.opacity = "1";
+  if (badge){
+    badge.className = "badge";
+    badge.textContent = "Feedback";
+    badge.style.opacity = "0.9";
+  }
+  fb.textContent = text || "";
 }
 
 function clearTargets(){
@@ -503,7 +694,6 @@ function spawnTargets(question){
   clearTargets();
 
   const opts = question.options.map((text, idx) => ({ text, idx }));
-  // Keep 4 targets always. Position randomly.
   const W = arena.clientWidth;
   const H = arena.clientHeight;
 
@@ -511,22 +701,20 @@ function spawnTargets(question){
 
   for (let i=0;i<4;i++){
     const t = document.createElement("div");
-    t.className = "target";
+    t.className = "target t" + i;
     t.textContent = opts[i].text;
 
-    // random position (avoid top question bar overlap already separated)
-    const x = 20 + Math.random() * (W - 200);
-    const y = 20 + Math.random() * (H - 90);
+    const x = 14 + Math.random() * (W - 240);
+    const y = 18 + Math.random() * (H - 220); // keep space for tank at bottom
 
-    const vx = (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random()*0.8) * rule.speed;
-    const vy = (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random()*0.8) * rule.speed;
+    const vx = (Math.random() < 0.5 ? -1 : 1) * (0.75 + Math.random()*0.95) * rule.speed;
+    const vy = (Math.random() < 0.5 ? -1 : 1) * (0.65 + Math.random()*0.90) * rule.speed;
 
     t.style.left = x + "px";
     t.style.top = y + "px";
 
     const targetObj = { el: t, x, y, vx, vy, optIndex: opts[i].idx };
 
-    // Tap/click = "shoot"
     t.addEventListener("pointerdown", (ev) => {
       ev.preventDefault();
       handleShot(targetObj);
@@ -536,7 +724,6 @@ function spawnTargets(question){
     state.targets.push(targetObj);
   }
 
-  // Start animation loop
   cancelAnimationFrame(state.animHandle);
   state.animHandle = requestAnimationFrame(animateTargets);
 }
@@ -552,10 +739,10 @@ function animateTargets(){
     t.x += t.vx;
     t.y += t.vy;
 
-    if (t.x <= 6) { t.x = 6; t.vx *= -1; }
-    if (t.x + rectW >= W - 6) { t.x = W - rectW - 6; t.vx *= -1; }
-    if (t.y <= 6) { t.y = 6; t.vy *= -1; }
-    if (t.y + rectH >= H - 6) { t.y = H - rectH - 6; t.vy *= -1; }
+    if (t.x <= 8) { t.x = 8; t.vx *= -1; }
+    if (t.x + rectW >= W - 8) { t.x = W - rectW - 8; t.vx *= -1; }
+    if (t.y <= 8) { t.y = 8; t.vy *= -1; }
+    if (t.y + rectH >= H - 120) { t.y = H - rectH - 120; t.vy *= -1; } // avoid tank region
 
     t.el.style.left = t.x + "px";
     t.el.style.top = t.y + "px";
@@ -581,18 +768,11 @@ function showQuestion(){
   el("qmeta").textContent = `Chapter 2 • ${q.qid} • Difficulty: ${q.difficulty}`;
   el("qtext").textContent = q.question;
 
-  // timer setup
   const rule = getLevelRule(state.level);
   state.timer = rule.time;
   setHUD();
 
-  setFeedback(true, ""); // clears badge to "Correct" but blank text; we will set neutral below
-  const fb = el("feedbackText");
-  fb.textContent = "Select the correct option.";
-  const badge = el("feedbackBox").querySelector(".badge");
-  badge.className = "badge";
-  badge.textContent = "Feedback";
-  el("feedbackBox").style.opacity = "1";
+  neutralFeedback("Tap the correct bright option bubble.");
 
   spawnTargets(q);
   startTimer();
@@ -610,7 +790,6 @@ function startTimer(){
     }
   }, 1000);
 }
-
 function stopTimer(){
   if (state.timerHandle) clearInterval(state.timerHandle);
   state.timerHandle = null;
@@ -630,11 +809,49 @@ function recordLog({qid, chosen, isCorrect, timeTaken, level}){
   });
 }
 
+function barrelPointToTarget(targetEl){
+  const arenaRect = arena.getBoundingClientRect();
+  const barrelRect = barrel.getBoundingClientRect();
+  const tRect = targetEl.getBoundingClientRect();
+
+  // muzzle point (approx)
+  const muzzleX = (barrelRect.left - arenaRect.left) + barrelRect.width - 4;
+  const muzzleY = (barrelRect.top - arenaRect.top) + barrelRect.height/2;
+
+  const targetX = (tRect.left - arenaRect.left) + tRect.width/2;
+  const targetY = (tRect.top - arenaRect.top) + tRect.height/2;
+
+  const dx = targetX - muzzleX;
+  const dy = targetY - muzzleY;
+  const angle = Math.atan2(dy, dx) * (180/Math.PI);
+
+  barrel.style.transform = `translateX(-10px) rotate(${angle}deg)`;
+
+  return { muzzleX, muzzleY, targetX, targetY, angle };
+}
+
+function fireBeam(fromTo){
+  const { muzzleX, muzzleY, targetX, targetY, angle } = fromTo;
+  const dx = targetX - muzzleX;
+  const dy = targetY - muzzleY;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+
+  beam.style.left = muzzleX + "px";
+  beam.style.top = muzzleY + "px";
+  beam.style.width = dist + "px";
+  beam.style.transform = `rotate(${angle}deg)`;
+  beam.classList.remove("show");
+  // reflow
+  void beam.offsetWidth;
+  beam.classList.add("show");
+}
+
 function handleShot(targetObj){
   if (!state.startedAt || state.locked) return;
 
   state.locked = true;
   const q = state.current;
+
   const chosenIndex = targetObj.optIndex;
   const chosenText = q.options[chosenIndex];
   const isCorrect = (chosenIndex === q.correctIndex);
@@ -642,13 +859,17 @@ function handleShot(targetObj){
   const rule = getLevelRule(state.level);
   const timeTaken = rule.time - state.timer;
 
+  // Aim barrel + beam
+  const fromTo = barrelPointToTarget(targetObj.el);
+  fireBeam(fromTo);
+
   recordLog({ qid:q.qid, chosen: chosenText, isCorrect, timeTaken, level: state.level });
 
   if (isCorrect){
     state.score += config.pointsCorrect;
     setFeedback(true, q.feedbackCorrect || "Correct.");
     pulseTarget(targetObj.el, true);
-    // Level progression: every 5 correct answers move level up (simple)
+
     const correctCount = state.logs.filter(x => x.is_correct === 1).length;
     if (correctCount % 5 === 0) state.level += 1;
 
@@ -664,7 +885,6 @@ function handleShot(targetObj){
       setHUD();
       return endSession();
     }
-    // Allow retry of same question quickly OR move on — choose "move on" to keep flow
     nextQuestionAfter(900);
   }
 
@@ -673,13 +893,14 @@ function handleShot(targetObj){
 }
 
 function pulseTarget(elm, ok){
-  elm.style.transition = "transform 120ms ease, border-color 120ms ease";
-  elm.style.transform = "scale(1.06)";
-  elm.style.borderColor = ok ? "rgba(31,221,122,0.75)" : "rgba(255,90,107,0.85)";
+  elm.style.transform = "scale(1.08)";
+  elm.style.filter = ok ? "drop-shadow(0 0 16px rgba(40,255,145,0.65))" : "drop-shadow(0 0 16px rgba(255,77,109,0.75))";
+  elm.style.borderColor = ok ? "rgba(40,255,145,0.65)" : "rgba(255,77,109,0.75)";
   setTimeout(() => {
     elm.style.transform = "scale(1)";
+    elm.style.filter = "none";
     elm.style.borderColor = "rgba(255,255,255,0.18)";
-  }, 180);
+  }, 220);
 }
 
 function handleTimeout(){
@@ -729,10 +950,10 @@ function endSession(){
   const correct = state.logs.filter(x => x.is_correct === 1).length;
   el("qtext").textContent = `Done. Attempts: ${total}, Correct: ${correct}, Score: ${state.score}. You can export CSV now.`;
 
-  setFeedback(true, "Session ended. Export logs as CSV for analysis.");
   const badge = el("feedbackBox").querySelector(".badge");
   badge.className = "badge ok";
   badge.textContent = "Done";
+  el("feedbackText").textContent = "Session ended. Export logs as CSV for analysis.";
 }
 
 function resetGame(){
@@ -813,11 +1034,8 @@ function csvSafe(v){
 
 function copyLogsJSON(){
   const text = JSON.stringify(state.logs, null, 2);
-  navigator.clipboard.writeText(text).then(() => {
-    alert("Logs JSON copied to clipboard.");
-  }).catch(() => {
-    alert("Copy failed (browser restriction).");
-  });
+  navigator.clipboard.writeText(text).then(() => alert("Logs JSON copied to clipboard."))
+  .catch(() => alert("Copy failed (browser restriction)."));
 }
 
 function skipQuestion(){
@@ -827,32 +1045,31 @@ function skipQuestion(){
   nextQuestionAfter(450);
 }
 
-/* =========================
-   Crosshair (desktop nice-to-have)
-   ========================= */
-function enableCrosshair(){
-  // show crosshair only on non-touch pointer move
-  arena.addEventListener("mousemove", (e) => {
-    crosshair.style.display = "block";
-    const rect = arena.getBoundingClientRect();
-    crosshair.style.left = (e.clientX - rect.left) + "px";
-    crosshair.style.top  = (e.clientY - rect.top) + "px";
-  });
-  arena.addEventListener("mouseleave", () => {
-    crosshair.style.display = "none";
+/* Update barrel aim while moving pointer (nice feel) */
+function liveAim(){
+  arena.addEventListener("pointermove", (e) => {
+    if (!state.startedAt) return;
+    const arenaRect = arena.getBoundingClientRect();
+    const barrelRect = barrel.getBoundingClientRect();
+
+    const muzzleX = (barrelRect.left - arenaRect.left) + barrelRect.width - 4;
+    const muzzleY = (barrelRect.top - arenaRect.top) + barrelRect.height/2;
+
+    const px = e.clientX - arenaRect.left;
+    const py = e.clientY - arenaRect.top;
+
+    const angle = Math.atan2(py - muzzleY, px - muzzleX) * (180/Math.PI);
+    barrel.style.transform = `translateX(-10px) rotate(${angle}deg)`;
   });
 }
 
-/* =========================
-   Wire up UI
-   ========================= */
 el("btnStart").addEventListener("click", startSession);
 el("btnReset").addEventListener("click", resetGame);
 el("btnExport").addEventListener("click", exportCSV);
 el("btnCopyJSON").addEventListener("click", copyLogsJSON);
 el("btnSkip").addEventListener("click", skipQuestion);
 
-enableCrosshair();
+liveAim();
 setHUD();
 </script>
 </body>
