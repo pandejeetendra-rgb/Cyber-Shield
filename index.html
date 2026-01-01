@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>Cyber Shield (Chapter 2) – GBL Quiz Shooter</title>
+  <style>
+    :root { --bg:#0b1020; --panel:#111a33; --text:#e9eefc; --muted:#aebbe6; --good:#1fdd7a; --bad:#ff5a6b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:12px; }
+    .topbar {
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+      background:var(--panel); border-radius:12px; padding:10px 12px;
+      border:1px solid rgba(255,255,255,0.08);
+    }
+    .top-left { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .stat { font-size:14px; color:var(--muted); }
+    .stat b { color:var(--text); font-weight:700; }
+    .pid { display:flex; gap:8px; align-items:center; }
+    input[type="text"] {
+      background:#0c1430; color:var(--text); border:1px solid rgba(255,255,255,0.12);
+      border-radius:10px; padding:8px 10px; outline:none; width:180px;
+    }
+    button {
+      background:#1a2a5f; color:var(--text); border:1px solid rgba(255,255,255,0.14);
+      padding:8px 10px; border-radius:10px; cursor:pointer;
+    }
+    button:hover { filter:brightness(1.05); }
+    .row { display:grid; grid-template-columns: 1fr 320px; gap:12px; margin-top:12px; }
+    @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+
+    .gamePanel {
+      background:var(--panel); border-radius:12px; border:1px solid rgba(255,255,255,0.08);
+      overflow:hidden; position:relative;
+    }
+    .questionBar {
+      padding:12px 12px 10px; border-bottom:1px solid rgba(255,255,255,0.08);
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0));
+    }
+    .qtitle { font-size:14px; color:var(--muted); margin-bottom:6px; }
+    .qtext { font-size:16px; line-height:1.35; }
+    .arena {
+      height:520px; position:relative; touch-action:manipulation;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(62,95,255,0.15), transparent 45%),
+        radial-gradient(circle at 80% 65%, rgba(0,255,165,0.10), transparent 50%),
+        linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0));
+    }
+    @media (max-width: 600px) { .arena { height:520px; } }
+
+    .target {
+      position:absolute; width:180px; min-height:56px; padding:10px 12px;
+      border-radius:999px; display:flex; align-items:center; justify-content:center;
+      text-align:center; user-select:none; -webkit-user-select:none;
+      background:rgba(12, 20, 48, 0.92);
+      border:1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+      font-size:14px; line-height:1.2;
+    }
+    @media (max-width: 420px) { .target { width:160px; font-size:13px; } }
+
+    .crosshair {
+      position:absolute; width:34px; height:34px; border-radius:50%;
+      border:2px solid rgba(233,238,252,0.65);
+      pointer-events:none;
+      transform: translate(-50%,-50%);
+      box-shadow:0 0 0 2px rgba(0,0,0,0.25) inset;
+      display:none;
+    }
+    .crosshair::before, .crosshair::after {
+      content:""; position:absolute; background:rgba(233,238,252,0.65);
+    }
+    .crosshair::before { width:2px; height:18px; left:50%; top:50%; transform:translate(-50%,-50%); }
+    .crosshair::after  { height:2px; width:18px; left:50%; top:50%; transform:translate(-50%,-50%); }
+
+    .sidePanel {
+      background:var(--panel); border-radius:12px; border:1px solid rgba(255,255,255,0.08);
+      padding:12px;
+    }
+    .cardTitle { font-weight:700; margin:0 0 8px; }
+    .small { font-size:13px; color:var(--muted); line-height:1.35; }
+    .feedback {
+      margin-top:10px; padding:10px; border-radius:10px;
+      background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.10);
+      min-height:74px;
+    }
+    .badge { display:inline-block; padding:4px 8px; border-radius:999px; font-size:12px; margin-right:6px; }
+    .ok { background: rgba(31,221,122,0.15); border:1px solid rgba(31,221,122,0.35); color: var(--good); }
+    .no { background: rgba(255,90,107,0.12); border:1px solid rgba(255,90,107,0.35); color: var(--bad); }
+    .divider { height:1px; background:rgba(255,255,255,0.08); margin:12px 0; }
+
+    .toggle { display:flex; gap:8px; align-items:center; margin-top:8px; }
+    .toggle input { transform: scale(1.1); }
+
+    .footerBtns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .danger { background:#4a1830; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="top-left">
+        <div class="pid">
+          <span class="stat">Player ID:</span>
+          <input id="playerId" type="text" placeholder="Enter ID (roll no.)" />
+        </div>
+        <div class="stat">Score: <b id="score">0</b></div>
+        <div class="stat">Lives: <b id="lives">3</b></div>
+        <div class="stat">Level: <b id="level">1</b></div>
+        <div class="stat">Time: <b id="time">0</b>s</div>
+      </div>
+      <div class="top-right">
+        <button id="btnStart">Start</button>
+        <button id="btnReset" class="danger">Reset</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="gamePanel">
+        <div class="questionBar">
+          <div class="qtitle" id="qmeta">Chapter 2 • Tap the correct option target</div>
+          <div class="qtext" id="qtext">Press Start to begin.</div>
+        </div>
+        <div class="arena" id="arena">
+          <div class="crosshair" id="crosshair"></div>
+          <!-- targets injected here -->
+        </div>
+      </div>
+
+      <div class="sidePanel">
+        <h3 class="cardTitle">Controls & Logs</h3>
+        <div class="small">
+          Tap (mobile) or click (desktop) on the option bubbles. This is a learning game (non-violent):
+          you are “tagging” the correct answer.
+        </div>
+
+        <div class="feedback" id="feedbackBox">
+          <span class="badge" style="opacity:.75;border:1px solid rgba(255,255,255,0.14);color:var(--muted);background:rgba(255,255,255,0.04);">Feedback</span>
+          <div class="small" id="feedbackText">Feedback will appear here after each attempt.</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toggle">
+          <input id="toggleFeedback" type="checkbox" checked />
+          <label for="toggleFeedback" class="small">Show feedback</label>
+        </div>
+
+        <div class="toggle">
+          <input id="toggleShuffle" type="checkbox" checked />
+          <label for="toggleShuffle" class="small">Shuffle questions</label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="footerBtns">
+          <button id="btnExport">Export CSV</button>
+          <button id="btnCopyJSON">Copy Logs JSON</button>
+          <button id="btnSkip">Skip Question</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="small">
+          Instructor note: You can replace or extend <b>questionBank</b> in the code.
+          You can also load externally later (Google Sheet/JSON URL) if needed.
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   Chapter 2 Question Bank
+   Prepared from your Chapter 2 PDF
+   ========================= */
+const questionBank = [
+  {
+    qid:"C2_Q01", chapter:"2", difficulty:"easy",
+    question:"What is cyber crime?",
+    options:[
+      "Crime committed only using mobile phones",
+      "Unlawful activity where computers are used as a tool or target",
+      "Physical damage to computer hardware only",
+      "Crime committed only on social media"
+    ],
+    correctIndex:1,
+    feedbackCorrect:"Cyber crime involves computers/computing devices as a tool and/or target of unlawful activity.",
+    feedbackWrong:"Cyber crime is broader than mobile/social media and is not limited to physical damage only."
+  },
+  {
+    qid:"C2_Q02", chapter:"2", difficulty:"easy",
+    question:"In early days, computer crime mainly involved:",
+    options:[
+      "Financial fraud",
+      "Identity theft",
+      "Physical damage to computers",
+      "Cyber terrorism"
+    ],
+    correctIndex:2,
+    feedbackCorrect:"Initially, computer crime was mainly limited to causing physical damage to computer infrastructure.",
+    feedbackWrong:"The chapter notes early crimes were physical damage; later the focus shifted to malicious code and financial crime."
+  },
+  {
+    qid:"C2_Q03", chapter:"2", difficulty:"easy",
+    question:"Which organization in India reports cyber security incidents (as mentioned in the chapter)?",
+    options:["RBI","TRAI","CERT-In","UIDAI"],
+    correctIndex:2,
+    feedbackCorrect:"CERT-In is cited in the chapter for reporting website hacking incidents.",
+    feedbackWrong:"The chapter specifically mentions CERT-In for reporting hacked websites."
+  },
+  {
+    qid:"C2_Q04", chapter:"2", difficulty:"easy",
+    question:"Cyber crime is often committed due to:",
+    options:[
+      "Curiosity only",
+      "Revenge, greed, or adventure",
+      "Lack of internet access",
+      "Hardware failure"
+    ],
+    correctIndex:1,
+    feedbackCorrect:"The chapter notes motives like revenge, greed, and adventure/criminal mindset.",
+    feedbackWrong:"Motives listed include money, revenge, fun, recognition, anonymity, and espionage."
+  },
+  {
+    qid:"C2_Q05", chapter:"2", difficulty:"easy",
+    question:"An attack performed by an authorized employee is called:",
+    options:["External attack","Structured attack","Insider attack","Random attack"],
+    correctIndex:2,
+    feedbackCorrect:"Insider attacks are performed by people with authorized system access.",
+    feedbackWrong:"External attacks are by outsiders; structured/unstructured refer to attacker maturity and planning."
+  },
+  {
+    qid:"C2_Q06", chapter:"2", difficulty:"medium",
+    question:"Which factor makes insider attacks easier to execute?",
+    options:[
+      "Lack of skills",
+      "Knowledge of policies, architecture, and weaknesses",
+      "Absence of internet",
+      "Use of antivirus"
+    ],
+    correctIndex:1,
+    feedbackCorrect:"The chapter states insiders know policies, processes, IT architecture and weaknesses, and already have access.",
+    feedbackWrong:"Insiders succeed because they know internal systems and have access, not because of antivirus or no internet."
+  },
+  {
+    qid:"C2_Q07", chapter:"2", difficulty:"medium",
+    question:"Attacks performed by skilled criminals with clear objectives are called:",
+    options:["Unstructured attacks","Random attacks","Structured attacks","Insider attacks"],
+    correctIndex:2,
+    feedbackCorrect:"Structured attacks are planned, by skilled people, with clear motives and advanced tools.",
+    feedbackWrong:"Unstructured attacks are typically amateur testing; structured attacks are planned and sophisticated."
+  },
+  {
+    qid:"C2_Q08", chapter:"2", difficulty:"medium",
+    question:"Unstructured attacks are usually carried out by:",
+    options:["Governments","Terrorist groups","Amateur attackers","Ethical hackers"],
+    correctIndex:2,
+    feedbackCorrect:"The chapter describes unstructured attacks as typically by amateurs testing tools on random targets.",
+    feedbackWrong:"Governments/terrorists are typical examples of structured attacks; unstructured are amateur."
+  },
+  {
+    qid:"C2_Q09", chapter:"2", difficulty:"easy",
+    question:"Which reason motivates cyber criminals because cyber space helps them remain hidden?",
+    options:["Money","Fun","Recognition","Anonymity"],
+    correctIndex:3,
+    feedbackCorrect:"The chapter highlights anonymity as a key driver for cyber crime.",
+    feedbackWrong:"Anonymity is specifically mentioned as motivating cyber crime due to easier escape compared to real world."
+  },
+  {
+    qid:"C2_Q10", chapter:"2", difficulty:"easy",
+    question:"Hacking highly secured networks (like defense sites) for pride is linked to:",
+    options:["Revenge","Recognition","Fun","Espionage"],
+    correctIndex:1,
+    feedbackCorrect:"Recognition is described as pride in hacking highly secured networks.",
+    feedbackWrong:"While espionage exists, the chapter explicitly links pride in hacking secure networks with recognition."
+  },
+  {
+    qid:"C2_Q11", chapter:"2", difficulty:"easy",
+    question:"Malware is best defined as:",
+    options:[
+      "Legal system software",
+      "Software installed with user consent only",
+      "Malicious software designed to perform unwanted tasks",
+      "Hardware failure"
+    ],
+    correctIndex:2,
+    feedbackCorrect:"Malware stands for malicious software, installed or gaining access without consent, doing unwanted tasks.",
+    feedbackWrong:"Malware is not legitimate software and not a hardware failure."
+  },
+  {
+    qid:"C2_Q12", chapter:"2", difficulty:"easy",
+    question:"Which malware displays forced advertisements or redirects to ad pages?",
+    options:["Spyware","Adware","Virus","Worm"],
+    correctIndex:1,
+    feedbackCorrect:"Adware is used for forced advertising and redirects/pop-ups.",
+    feedbackWrong:"Spyware steals info; virus/worm focus on damage/spread."
+  },
+  {
+    qid:"C2_Q13", chapter:"2", difficulty:"easy",
+    question:"Which malware secretly collects browsing habits and sends them to remote servers?",
+    options:["Virus","Adware","Spyware","Worm"],
+    correctIndex:2,
+    feedbackCorrect:"Spyware is designed to steal sensitive information including browsing habits.",
+    feedbackWrong:"Adware is ads; worm spreads; virus needs execution."
+  },
+  {
+    qid:"C2_Q14", chapter:"2", difficulty:"medium",
+    question:"A virus typically needs what to activate (as per chapter)?",
+    options:["Network connection","Human intervention (executing the file)","Admin rights","Internet speed"],
+    correctIndex:1,
+    feedbackCorrect:"The chapter states a virus cannot activate unless the executable file (.exe) is executed.",
+    feedbackWrong:"Worms spread without intervention; viruses commonly require execution."
+  },
+  {
+    qid:"C2_Q15", chapter:"2", difficulty:"medium",
+    question:"Which malware spreads automatically across networks without human intervention?",
+    options:["Virus","Worm","Trojan","Adware"],
+    correctIndex:1,
+    feedbackCorrect:"Worms replicate and spread without human intervention, consuming network resources.",
+    feedbackWrong:"Virus typically needs execution; Trojan does not replicate; adware focuses on advertising."
+  },
+  {
+    qid:"C2_Q16", chapter:"2", difficulty:"medium",
+    question:"Malware that pretends to be useful software and can create a backdoor is:",
+    options:["Worm","Virus","Trojan Horse","Spyware"],
+    correctIndex:2,
+    feedbackCorrect:"Trojan horse appears legitimate, manipulates data and creates a backdoor for remote control.",
+    feedbackWrong:"Trojans do not replicate like worms and are different from viruses/spyware."
+  },
+  {
+    qid:"C2_Q17", chapter:"2", difficulty:"easy",
+    question:"Phishing is mainly used to:",
+    options:["Damage hardware","Steal personal/sensitive information","Spread worms","Improve security"],
+    correctIndex:1,
+    feedbackCorrect:"Phishing acquires sensitive information by disguising as a trustworthy entity.",
+    feedbackWrong:"Phishing is for identity theft and financial theft, not hardware damage."
+  },
+  {
+    qid:"C2_Q18", chapter:"2", difficulty:"easy",
+    question:"Phishing using phone calls is called:",
+    options:["Smishing","Spoofing","Vishing","Spamming"],
+    correctIndex:2,
+    feedbackCorrect:"Vishing means voice phishing using telephone calls.",
+    feedbackWrong:"Smishing uses SMS; spoofing changes headers; spam is bulk mail."
+  },
+  {
+    qid:"C2_Q19", chapter:"2", difficulty:"easy",
+    question:"Sending unsolicited bulk commercial emails is:",
+    options:["Spoofing","Spamming","Phishing","Hacking"],
+    correctIndex:1,
+    feedbackCorrect:"Spamming is sending unsolicited bulk messages; the chapter lists criteria like mass mailing and unsolicited.",
+    feedbackWrong:"Phishing targets credentials; spoofing changes headers; hacking is broader."
+  },
+  {
+    qid:"C2_Q20", chapter:"2", difficulty:"medium",
+    question:"Flooding a network with useless traffic to block legitimate users is:",
+    options:["Salami attack","Data diddling","Denial of Service attack","Web jacking"],
+    correctIndex:2,
+    feedbackCorrect:"DoS attacks choke/collapse network by flooding it with useless traffic.",
+    feedbackWrong:"Salami is small increments; data diddling changes data; web jacking is website takeover."
+  },
+  {
+    qid:"C2_Q21", chapter:"2", difficulty:"medium",
+    question:"Withdrawing very small amounts repeatedly so it remains unnoticed is called:",
+    options:["Phishing","Salami attack","Spoofing","Spamming"],
+    correctIndex:1,
+    feedbackCorrect:"Salami attacks proceed with small increments that add up to a major loss.",
+    feedbackWrong:"Phishing steals info; spoofing changes headers; spamming is bulk emails."
+  },
+  {
+    qid:"C2_Q22", chapter:"2", difficulty:"hard",
+    question:"Changing data before entry into a system (e.g., payroll) is an example of:",
+    options:["Data diddling","Forgery","Web jacking","Hacking"],
+    correctIndex:0,
+    feedbackCorrect:"Data diddling is changing data before its entry into the computer system (chapter example: payroll).",
+    feedbackWrong:"Forgery is counterfeit documents; web jacking is website takeover; hacking is broader."
+  },
+  {
+    qid:"C2_Q23", chapter:"2", difficulty:"easy",
+    question:"Ethical hackers are commonly called:",
+    options:["Black hat hackers","Crackers","White hat hackers","Grey hat hackers"],
+    correctIndex:2,
+    feedbackCorrect:"White hat hackers find vulnerabilities and notify organizations; they are ethical hackers.",
+    feedbackWrong:"Black hats exploit; crackers is used for malicious; grey hats may charge for fixes."
+  },
+  {
+    qid:"C2_Q24", chapter:"2", difficulty:"hard",
+    question:"Injecting malicious client-side scripts into a trusted website is:",
+    options:["Spoofing","Cross Site Scripting","Phishing","Web jacking"],
+    correctIndex:1,
+    feedbackCorrect:"Cross Site Scripting (XSS) injects scripts to steal cookies/sensitive info.",
+    feedbackWrong:"Spoofing changes headers; phishing tricks users; web jacking hijacks the site itself."
+  },
+  {
+    qid:"C2_Q25", chapter:"2", difficulty:"medium",
+    question:"Reserving domain names of someone else’s trademark to sell later at higher price is:",
+    options:["Web jacking","Cyber stalking","Cyber squatting","Online auction fraud"],
+    correctIndex:2,
+    feedbackCorrect:"Cyber squatting reserves trademark-like domains with intent to sell to rightful owner at a higher price.",
+    feedbackWrong:"Web jacking is website takeover; stalking is harassment; auction fraud is payment/item delivery deception."
+  }
+];
+
+/* =========================
+   Game State & Config
+   ========================= */
+const config = {
+  baseLives: 3,
+  levelRules: [
+    { level: 1, time: 20, speed: 0.8 },
+    { level: 2, time: 15, speed: 1.1 },
+    { level: 3, time: 12, speed: 1.35 }
+  ],
+  pointsCorrect: 10,
+  pointsWrong: -2,
+  penaltyLifeOnWrong: true,
+  penaltyLifeOnTimeout: true,
+  maxQuestionsPerSession: 25
+};
+
+let state = {
+  sessionId: null,
+  startedAt: null,
+  endedAt: null,
+  score: 0,
+  lives: config.baseLives,
+  level: 1,
+  qIndex: 0,
+  questions: [],
+  current: null,
+  timer: 0,
+  timerHandle: null,
+  animHandle: null,
+  targets: [],
+  logs: [],
+  locked: false
+};
+
+const el = (id) => document.getElementById(id);
+const arena = el("arena");
+const crosshair = el("crosshair");
+
+function uuid() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+    const r = (Math.random()*16)|0, v = c==="x"?r:(r&0x3|0x8); return v.toString(16);
+  });
+}
+
+function nowISO(){ return new Date().toISOString(); }
+
+function getLevelRule(level){
+  const exact = config.levelRules.find(r => r.level === level);
+  if (exact) return exact;
+  return config.levelRules[config.levelRules.length - 1];
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function setHUD(){
+  el("score").textContent = state.score;
+  el("lives").textContent = state.lives;
+  el("level").textContent = state.level;
+  el("time").textContent = state.timer;
+}
+
+function setFeedback(ok, text){
+  const box = el("feedbackBox");
+  const fb = el("feedbackText");
+  const show = el("toggleFeedback").checked;
+
+  if (!show) {
+    fb.textContent = "";
+    box.style.opacity = "0.4";
+    return;
+  }
+
+  box.style.opacity = "1";
+  fb.textContent = text;
+
+  // set badge style
+  const badges = box.querySelectorAll(".badge");
+  if (badges && badges[0]) {
+    badges[0].className = "badge " + (ok ? "ok" : "no");
+    badges[0].textContent = ok ? "Correct" : "Wrong";
+  }
+}
+
+function clearTargets(){
+  state.targets.forEach(t => t.el.remove());
+  state.targets = [];
+}
+
+function spawnTargets(question){
+  clearTargets();
+
+  const opts = question.options.map((text, idx) => ({ text, idx }));
+  // Keep 4 targets always. Position randomly.
+  const W = arena.clientWidth;
+  const H = arena.clientHeight;
+
+  const rule = getLevelRule(state.level);
+
+  for (let i=0;i<4;i++){
+    const t = document.createElement("div");
+    t.className = "target";
+    t.textContent = opts[i].text;
+
+    // random position (avoid top question bar overlap already separated)
+    const x = 20 + Math.random() * (W - 200);
+    const y = 20 + Math.random() * (H - 90);
+
+    const vx = (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random()*0.8) * rule.speed;
+    const vy = (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random()*0.8) * rule.speed;
+
+    t.style.left = x + "px";
+    t.style.top = y + "px";
+
+    const targetObj = { el: t, x, y, vx, vy, optIndex: opts[i].idx };
+
+    // Tap/click = "shoot"
+    t.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      handleShot(targetObj);
+    });
+
+    arena.appendChild(t);
+    state.targets.push(targetObj);
+  }
+
+  // Start animation loop
+  cancelAnimationFrame(state.animHandle);
+  state.animHandle = requestAnimationFrame(animateTargets);
+}
+
+function animateTargets(){
+  const W = arena.clientWidth;
+  const H = arena.clientHeight;
+
+  for (const t of state.targets){
+    const rectW = t.el.offsetWidth;
+    const rectH = t.el.offsetHeight;
+
+    t.x += t.vx;
+    t.y += t.vy;
+
+    if (t.x <= 6) { t.x = 6; t.vx *= -1; }
+    if (t.x + rectW >= W - 6) { t.x = W - rectW - 6; t.vx *= -1; }
+    if (t.y <= 6) { t.y = 6; t.vy *= -1; }
+    if (t.y + rectH >= H - 6) { t.y = H - rectH - 6; t.vy *= -1; }
+
+    t.el.style.left = t.x + "px";
+    t.el.style.top = t.y + "px";
+  }
+
+  state.animHandle = requestAnimationFrame(animateTargets);
+}
+
+function loadQuestions(){
+  const doShuffle = el("toggleShuffle").checked;
+  const base = questionBank.slice(0, config.maxQuestionsPerSession);
+  state.questions = doShuffle ? shuffle(base) : base;
+  state.qIndex = 0;
+}
+
+function showQuestion(){
+  state.locked = false;
+  const q = state.questions[state.qIndex];
+  if (!q) return endSession();
+
+  state.current = q;
+
+  el("qmeta").textContent = `Chapter 2 • ${q.qid} • Difficulty: ${q.difficulty}`;
+  el("qtext").textContent = q.question;
+
+  // timer setup
+  const rule = getLevelRule(state.level);
+  state.timer = rule.time;
+  setHUD();
+
+  setFeedback(true, ""); // clears badge to "Correct" but blank text; we will set neutral below
+  const fb = el("feedbackText");
+  fb.textContent = "Select the correct option.";
+  const badge = el("feedbackBox").querySelector(".badge");
+  badge.className = "badge";
+  badge.textContent = "Feedback";
+  el("feedbackBox").style.opacity = "1";
+
+  spawnTargets(q);
+  startTimer();
+}
+
+function startTimer(){
+  stopTimer();
+  state.timerHandle = setInterval(() => {
+    if (state.locked) return;
+    state.timer -= 1;
+    if (state.timer < 0) state.timer = 0;
+    setHUD();
+    if (state.timer === 0){
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function stopTimer(){
+  if (state.timerHandle) clearInterval(state.timerHandle);
+  state.timerHandle = null;
+}
+
+function recordLog({qid, chosen, isCorrect, timeTaken, level}){
+  const playerId = (el("playerId").value || "").trim() || "UNKNOWN";
+  state.logs.push({
+    session_id: state.sessionId,
+    player_id: playerId,
+    qid,
+    chosen_option: chosen,
+    is_correct: isCorrect ? 1 : 0,
+    time_taken_seconds: timeTaken,
+    level,
+    timestamp: nowISO()
+  });
+}
+
+function handleShot(targetObj){
+  if (!state.startedAt || state.locked) return;
+
+  state.locked = true;
+  const q = state.current;
+  const chosenIndex = targetObj.optIndex;
+  const chosenText = q.options[chosenIndex];
+  const isCorrect = (chosenIndex === q.correctIndex);
+
+  const rule = getLevelRule(state.level);
+  const timeTaken = rule.time - state.timer;
+
+  recordLog({ qid:q.qid, chosen: chosenText, isCorrect, timeTaken, level: state.level });
+
+  if (isCorrect){
+    state.score += config.pointsCorrect;
+    setFeedback(true, q.feedbackCorrect || "Correct.");
+    pulseTarget(targetObj.el, true);
+    // Level progression: every 5 correct answers move level up (simple)
+    const correctCount = state.logs.filter(x => x.is_correct === 1).length;
+    if (correctCount % 5 === 0) state.level += 1;
+
+    nextQuestionAfter(650);
+  } else {
+    state.score += config.pointsWrong;
+    if (config.penaltyLifeOnWrong) state.lives -= 1;
+    setFeedback(false, q.feedbackWrong || "Incorrect.");
+    pulseTarget(targetObj.el, false);
+
+    if (state.lives <= 0){
+      state.lives = 0;
+      setHUD();
+      return endSession();
+    }
+    // Allow retry of same question quickly OR move on — choose "move on" to keep flow
+    nextQuestionAfter(900);
+  }
+
+  if (state.score < 0) state.score = 0;
+  setHUD();
+}
+
+function pulseTarget(elm, ok){
+  elm.style.transition = "transform 120ms ease, border-color 120ms ease";
+  elm.style.transform = "scale(1.06)";
+  elm.style.borderColor = ok ? "rgba(31,221,122,0.75)" : "rgba(255,90,107,0.85)";
+  setTimeout(() => {
+    elm.style.transform = "scale(1)";
+    elm.style.borderColor = "rgba(255,255,255,0.18)";
+  }, 180);
+}
+
+function handleTimeout(){
+  if (state.locked) return;
+  state.locked = true;
+
+  const q = state.current;
+  const rule = getLevelRule(state.level);
+  const timeTaken = rule.time;
+
+  recordLog({
+    qid: q.qid,
+    chosen: "TIMEOUT",
+    isCorrect: false,
+    timeTaken,
+    level: state.level
+  });
+
+  if (config.penaltyLifeOnTimeout) state.lives -= 1;
+  setFeedback(false, "Time up. Moving to next question.");
+
+  if (state.lives <= 0){
+    state.lives = 0;
+    setHUD();
+    return endSession();
+  }
+
+  setHUD();
+  nextQuestionAfter(850);
+}
+
+function nextQuestionAfter(ms){
+  setTimeout(() => {
+    state.qIndex += 1;
+    showQuestion();
+  }, ms);
+}
+
+function endSession(){
+  stopTimer();
+  cancelAnimationFrame(state.animHandle);
+  clearTargets();
+
+  state.endedAt = new Date();
+  el("qmeta").textContent = "Session ended";
+  const total = state.logs.length;
+  const correct = state.logs.filter(x => x.is_correct === 1).length;
+  el("qtext").textContent = `Done. Attempts: ${total}, Correct: ${correct}, Score: ${state.score}. You can export CSV now.`;
+
+  setFeedback(true, "Session ended. Export logs as CSV for analysis.");
+  const badge = el("feedbackBox").querySelector(".badge");
+  badge.className = "badge ok";
+  badge.textContent = "Done";
+}
+
+function resetGame(){
+  stopTimer();
+  cancelAnimationFrame(state.animHandle);
+  clearTargets();
+
+  state = {
+    sessionId: null,
+    startedAt: null,
+    endedAt: null,
+    score: 0,
+    lives: config.baseLives,
+    level: 1,
+    qIndex: 0,
+    questions: [],
+    current: null,
+    timer: 0,
+    timerHandle: null,
+    animHandle: null,
+    targets: [],
+    logs: [],
+    locked: false
+  };
+
+  el("qmeta").textContent = "Chapter 2 • Tap the correct option target";
+  el("qtext").textContent = "Press Start to begin.";
+  const badge = el("feedbackBox").querySelector(".badge");
+  badge.className = "badge";
+  badge.textContent = "Feedback";
+  el("feedbackText").textContent = "Feedback will appear here after each attempt.";
+  setHUD();
+}
+
+function startSession(){
+  const pid = (el("playerId").value || "").trim();
+  if (!pid){
+    alert("Please enter Player ID (roll no. / SWAYAM ID).");
+    return;
+  }
+  resetGame();
+  state.sessionId = uuid();
+  state.startedAt = new Date();
+
+  loadQuestions();
+  setHUD();
+  showQuestion();
+}
+
+function exportCSV(){
+  const rows = state.logs;
+  if (!rows.length) return alert("No logs to export yet.");
+
+  const headers = Object.keys(rows[0]);
+  const csv = [
+    headers.join(","),
+    ...rows.map(r => headers.map(h => csvSafe(r[h])).join(","))
+  ].join("\n");
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  const pid = (el("playerId").value || "UNKNOWN").replace(/\s+/g,"_");
+  a.download = `CyberShield_CH2_${pid}_${state.sessionId}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function csvSafe(v){
+  const s = String(v ?? "");
+  if (/[",\n]/.test(s)) return `"${s.replace(/"/g,'""')}"`;
+  return s;
+}
+
+function copyLogsJSON(){
+  const text = JSON.stringify(state.logs, null, 2);
+  navigator.clipboard.writeText(text).then(() => {
+    alert("Logs JSON copied to clipboard.");
+  }).catch(() => {
+    alert("Copy failed (browser restriction).");
+  });
+}
+
+function skipQuestion(){
+  if (!state.startedAt) return;
+  state.locked = true;
+  setFeedback(false, "Skipped. Moving to next question.");
+  nextQuestionAfter(450);
+}
+
+/* =========================
+   Crosshair (desktop nice-to-have)
+   ========================= */
+function enableCrosshair(){
+  // show crosshair only on non-touch pointer move
+  arena.addEventListener("mousemove", (e) => {
+    crosshair.style.display = "block";
+    const rect = arena.getBoundingClientRect();
+    crosshair.style.left = (e.clientX - rect.left) + "px";
+    crosshair.style.top  = (e.clientY - rect.top) + "px";
+  });
+  arena.addEventListener("mouseleave", () => {
+    crosshair.style.display = "none";
+  });
+}
+
+/* =========================
+   Wire up UI
+   ========================= */
+el("btnStart").addEventListener("click", startSession);
+el("btnReset").addEventListener("click", resetGame);
+el("btnExport").addEventListener("click", exportCSV);
+el("btnCopyJSON").addEventListener("click", copyLogsJSON);
+el("btnSkip").addEventListener("click", skipQuestion);
+
+enableCrosshair();
+setHUD();
+</script>
+</body>
+</html>
