@@ -8,7 +8,6 @@
     :root{
       --bg:#060914;
       --panel:#0c1533;
-      --panel2:#0a1230;
       --text:#f4f7ff;
       --muted:#b8c6ff;
 
@@ -16,11 +15,11 @@
       --neon2:#8b5cff;
       --neon3:#2cff86;
       --neon4:#ffcc33;
+
       --danger:#ff4d6d;
       --good:#28ff91;
       --border:rgba(255,255,255,0.14);
     }
-
     *{box-sizing:border-box;}
     body{
       margin:0;
@@ -30,9 +29,7 @@
                   linear-gradient(180deg, #050611, var(--bg));
       color:var(--text);
     }
-
     .wrap{max-width:1100px;margin:0 auto;padding:12px;}
-
     .topbar{
       display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
       background:linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.10));
@@ -40,12 +37,10 @@
       box-shadow:0 12px 28px rgba(0,0,0,0.35);
       backdrop-filter: blur(6px);
     }
-
     .top-left{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
     .stat{font-size:14px;color:var(--muted);}
     .stat b{color:var(--text);font-weight:800;}
     .pid{display:flex;gap:8px;align-items:center;}
-
     input[type="text"]{
       background:rgba(10,18,48,0.9);
       color:var(--text);
@@ -59,7 +54,6 @@
       border-color: rgba(55,243,255,0.55);
       box-shadow: 0 0 0 3px rgba(55,243,255,0.16);
     }
-
     button{
       background: linear-gradient(180deg, rgba(55,243,255,0.18), rgba(139,92,255,0.18));
       color:var(--text);
@@ -111,7 +105,7 @@
     }
 
     .arena{
-      height:540px;
+      height:560px;
       position:relative;
       touch-action:manipulation;
       background:
@@ -120,8 +114,12 @@
         radial-gradient(circle at 60% 30%, rgba(44,255,134,0.10), transparent 48%),
         linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0));
     }
+    @media (max-width: 420px){
+      .arena{height:600px;}
+      .qtext{font-size:17px;}
+    }
 
-    /* Targets: brighter, more visible, glowing */
+    /* Targets: bright, high-contrast */
     .target{
       position:absolute;
       width:210px;
@@ -148,10 +146,7 @@
       transform: translateZ(0);
       transition: transform 120ms ease, filter 120ms ease;
     }
-
     .target:hover{transform:scale(1.03);filter:brightness(1.05);}
-
-    /* Color variants (cycle across 4 targets) */
     .t0{ background: linear-gradient(180deg, rgba(55,243,255,1), rgba(55,243,255,0.75)); }
     .t1{ background: linear-gradient(180deg, rgba(139,92,255,1), rgba(139,92,255,0.72)); color:#0b0820;}
     .t2{ background: linear-gradient(180deg, rgba(44,255,134,1), rgba(44,255,134,0.75)); }
@@ -159,73 +154,9 @@
 
     @media (max-width: 420px){
       .target{width:180px;font-size:14px;min-height:60px;}
-      .arena{height:560px;}
-      .qtext{font-size:17px;}
     }
 
-    /* Tank + barrel (bottom) */
-    .tank{
-      position:absolute;
-      left:50%;
-      bottom:14px;
-      transform:translateX(-50%);
-      width:190px;
-      height:82px;
-      pointer-events:none;
-      filter: drop-shadow(0 18px 26px rgba(0,0,0,0.55));
-    }
-
-    .tank-body{
-      position:absolute;left:50%;bottom:0;transform:translateX(-50%);
-      width:180px;height:52px;border-radius:18px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(0,0,0,0.20)),
-                  linear-gradient(90deg, rgba(55,243,255,0.20), rgba(139,92,255,0.20));
-      border:1px solid rgba(255,255,255,0.16);
-      box-shadow: 0 0 24px rgba(55,243,255,0.18);
-    }
-
-    .tank-track{
-      position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);
-      width:188px;height:20px;border-radius:12px;
-      background: rgba(6,12,26,0.85);
-      border:1px solid rgba(255,255,255,0.10);
-      box-shadow: 0 0 0 2px rgba(0,0,0,0.3) inset;
-    }
-
-    .tank-turret{
-      position:absolute;left:50%;bottom:28px;transform:translateX(-50%);
-      width:78px;height:40px;border-radius:16px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,0,0,0.25));
-      border:1px solid rgba(255,255,255,0.16);
-      box-shadow: 0 0 18px rgba(139,92,255,0.18);
-    }
-
-    .barrel{
-      position:absolute;
-      left:50%;
-      bottom:46px;
-      width:110px;
-      height:10px;
-      transform-origin: 10px 50%;
-      transform: translateX(-10px) rotate(0deg);
-      border-radius:10px;
-      background: linear-gradient(90deg, rgba(55,243,255,0.95), rgba(139,92,255,0.95));
-      box-shadow: 0 0 24px rgba(55,243,255,0.35);
-      border:1px solid rgba(255,255,255,0.18);
-    }
-
-    .muzzle{
-      position:absolute;
-      right:-6px;
-      top:50%;
-      transform:translateY(-50%);
-      width:16px;height:16px;border-radius:50%;
-      background: radial-gradient(circle at 35% 35%, #fff, rgba(55,243,255,0.85), rgba(139,92,255,0.75));
-      box-shadow: 0 0 22px rgba(55,243,255,0.55);
-      border:1px solid rgba(255,255,255,0.18);
-    }
-
-    /* Shot beam */
+    /* Beam */
     .beam{
       position:absolute;
       height:4px;
@@ -235,6 +166,7 @@
       border-radius:6px;
       opacity:0;
       pointer-events:none;
+      z-index: 20;
     }
     .beam.show{
       opacity:1;
@@ -245,6 +177,7 @@
       100%{opacity:0}
     }
 
+    /* Side panel */
     .sidePanel{
       background:linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.12));
       border-radius:14px;border:1px solid var(--border);
@@ -254,7 +187,6 @@
     }
     .cardTitle{font-weight:900;margin:0 0 8px;}
     .small{font-size:13px;color:var(--muted);line-height:1.35;}
-
     .feedback{
       margin-top:10px;padding:10px;border-radius:12px;
       background:rgba(0,0,0,0.20);
@@ -264,11 +196,131 @@
     .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;margin-right:6px;font-weight:900;}
     .ok{background: rgba(40,255,145,0.14); border:1px solid rgba(40,255,145,0.35); color: var(--good); }
     .no{background: rgba(255,77,109,0.14); border:1px solid rgba(255,77,109,0.35); color: var(--danger); }
-
     .divider{height:1px;background:rgba(255,255,255,0.08);margin:12px 0;}
     .toggle{display:flex;gap:8px;align-items:center;margin-top:8px;}
     .toggle input{transform:scale(1.1);}
     .footerBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+
+    /* === NEW: Screen shake on wrong === */
+    .shake {
+      animation: shakeTiny 180ms ease-in-out;
+    }
+    @keyframes shakeTiny{
+      0%{ transform: translateX(0); }
+      20%{ transform: translateX(-3px); }
+      40%{ transform: translateX(3px); }
+      60%{ transform: translateX(-2px); }
+      80%{ transform: translateX(2px); }
+      100%{ transform: translateX(0); }
+    }
+
+    /* === NEW: Big popup (Correct/Wrong) === */
+    .popup {
+      position:absolute;
+      left:50%;
+      top:46%;
+      transform:translate(-50%,-50%);
+      font-size:44px;
+      font-weight:1000;
+      letter-spacing:0.5px;
+      padding:10px 18px;
+      border-radius:16px;
+      opacity:0;
+      pointer-events:none;
+      z-index: 50;
+      text-shadow: 0 12px 28px rgba(0,0,0,0.55);
+      border:1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      white-space: nowrap;
+    }
+    @media (max-width: 420px){
+      .popup{font-size:38px;}
+    }
+    .popup.show { animation: popShow 400ms ease-out forwards; }
+    .popup.correct{
+      color:#041325;
+      background: linear-gradient(180deg, rgba(40,255,145,0.98), rgba(55,243,255,0.72));
+    }
+    .popup.wrong{
+      color:#1a0010;
+      background: linear-gradient(180deg, rgba(255,77,109,0.98), rgba(255,204,51,0.72));
+    }
+    @keyframes popShow{
+      0%   { opacity:0; transform:translate(-50%,-50%) scale(0.92); }
+      35%  { opacity:1; transform:translate(-50%,-50%) scale(1.03); }
+      100% { opacity:0; transform:translate(-50%,-50%) scale(1.06); }
+    }
+
+    /* === NEW: Target hit pop + particles === */
+    .target.hit { animation: hitPop 180ms ease-out; }
+    @keyframes hitPop{
+      0%{ transform:scale(1); }
+      60%{ transform:scale(1.14); }
+      100%{ transform:scale(1); }
+    }
+    .particles{
+      position:absolute;
+      width:10px;height:10px;
+      border-radius:50%;
+      pointer-events:none;
+      opacity:0;
+      animation: particleFly 360ms ease-out forwards;
+      filter: drop-shadow(0 0 10px rgba(255,255,255,0.35));
+      z-index: 40;
+    }
+    @keyframes particleFly{
+      0%{ opacity:1; transform:translate(0,0) scale(1); }
+      100%{ opacity:0; transform:translate(var(--dx), var(--dy)) scale(0.6); }
+    }
+
+    /* === NEW: Tank SVG === */
+    .tankWrap{
+      position:absolute;
+      left:50%;
+      bottom:6px;
+      transform:translateX(-50%);
+      width:min(460px, 92%);
+      pointer-events:none;
+      filter: drop-shadow(0 22px 30px rgba(0,0,0,0.55));
+      z-index: 10;
+    }
+    .tankSvg{ width:100%; height:auto; display:block; }
+
+    /* moving tread illusion */
+    .treads{
+      animation: treadMove 0.9s linear infinite;
+      transform-origin: 0 0;
+    }
+    @keyframes treadMove{
+      0%{ transform: translateX(0); }
+      100%{ transform: translateX(-18px); }
+    }
+
+    /* turret rig rotate */
+    .turretRig{
+      transform-origin: 0px 0px;
+      transition: transform 90ms linear;
+    }
+
+    /* recoil */
+    .turretRig.recoil{ animation: recoil 140ms ease-out; }
+    @keyframes recoil{
+      0%{ transform: translate(210px, 94px) translateX(0); }
+      70%{ transform: translate(210px, 94px) translateX(-8px); }
+      100%{ transform: translate(210px, 94px) translateX(0); }
+    }
+
+    /* muzzle flash */
+    #muzzleFlash.flash{
+      animation: flashBurst 160ms ease-out forwards;
+      filter: drop-shadow(0 0 18px rgba(255,204,51,0.75)) drop-shadow(0 0 24px rgba(55,243,255,0.45));
+    }
+    @keyframes flashBurst{
+      0%   { opacity:0; transform: scale(0.7); }
+      30%  { opacity:1; transform: scale(1.08); }
+      100% { opacity:0; transform: scale(1.25); }
+    }
   </style>
 </head>
 <body>
@@ -291,7 +343,7 @@
   </div>
 
   <div class="row">
-    <div class="gamePanel">
+    <div class="gamePanel" id="gamePanel">
       <div class="questionBar">
         <div class="qtitle" id="qmeta">Chapter 2 • Tap the correct option target</div>
         <div class="qtext" id="qtext">Press Start to begin.</div>
@@ -301,12 +353,138 @@
         <!-- laser beam -->
         <div class="beam" id="beam"></div>
 
-        <!-- tank -->
-        <div class="tank" aria-hidden="true">
-          <div class="barrel" id="barrel"><div class="muzzle"></div></div>
-          <div class="tank-turret"></div>
-          <div class="tank-body"></div>
-          <div class="tank-track"></div>
+        <!-- big popup -->
+        <div class="popup" id="popup"></div>
+
+        <!-- Tank (SVG) -->
+        <div class="tankWrap" aria-hidden="true">
+          <svg class="tankSvg" viewBox="0 0 420 190">
+            <defs>
+              <linearGradient id="tankGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="rgba(55,243,255,0.95)"/>
+                <stop offset="1" stop-color="rgba(139,92,255,0.95)"/>
+              </linearGradient>
+              <linearGradient id="metalGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="rgba(255,255,255,0.22)"/>
+                <stop offset="1" stop-color="rgba(0,0,0,0.25)"/>
+              </linearGradient>
+              <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="6" result="blur"/>
+                <feColorMatrix in="blur" type="matrix"
+                  values="1 0 0 0 0
+                          0 1 0 0 0
+                          0 0 1 0 0
+                          0 0 0 0.6 0" result="glow"/>
+                <feMerge>
+                  <feMergeNode in="glow"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <ellipse cx="210" cy="172" rx="165" ry="18" fill="rgba(0,0,0,0.45)"/>
+
+            <!-- Tracks -->
+            <g filter="url(#softGlow)">
+              <rect x="48" y="128" width="324" height="44" rx="22" fill="rgba(6,12,26,0.92)" stroke="rgba(255,255,255,0.16)"/>
+              <g id="treads" class="treads">
+                <g fill="rgba(255,255,255,0.10)">
+                  <rect x="70"  y="140" width="12" height="20" rx="4"/>
+                  <rect x="88"  y="140" width="12" height="20" rx="4"/>
+                  <rect x="106" y="140" width="12" height="20" rx="4"/>
+                  <rect x="124" y="140" width="12" height="20" rx="4"/>
+                  <rect x="142" y="140" width="12" height="20" rx="4"/>
+                  <rect x="160" y="140" width="12" height="20" rx="4"/>
+                  <rect x="178" y="140" width="12" height="20" rx="4"/>
+                  <rect x="196" y="140" width="12" height="20" rx="4"/>
+                  <rect x="214" y="140" width="12" height="20" rx="4"/>
+                  <rect x="232" y="140" width="12" height="20" rx="4"/>
+                  <rect x="250" y="140" width="12" height="20" rx="4"/>
+                  <rect x="268" y="140" width="12" height="20" rx="4"/>
+                  <rect x="286" y="140" width="12" height="20" rx="4"/>
+                  <rect x="304" y="140" width="12" height="20" rx="4"/>
+                  <rect x="322" y="140" width="12" height="20" rx="4"/>
+                  <rect x="340" y="140" width="12" height="20" rx="4"/>
+                </g>
+              </g>
+              <g>
+                <circle cx="110" cy="150" r="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+                <circle cx="170" cy="150" r="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+                <circle cx="230" cy="150" r="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+                <circle cx="290" cy="150" r="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+              </g>
+            </g>
+
+            <!-- Body -->
+            <g filter="url(#softGlow)">
+              <path d="M95 122
+                       C95 96, 120 80, 150 80
+                       H270
+                       C300 80, 325 96, 325 122
+                       Z"
+                    fill="url(#metalGrad)"
+                    stroke="rgba(255,255,255,0.18)"/>
+              <path d="M105 118
+                       C110 98, 128 88, 150 88
+                       H270
+                       C292 88, 310 98, 315 118
+                       Z"
+                    fill="rgba(55,243,255,0.10)"/>
+              <path d="M110 118
+                       C115 102, 130 94, 150 94
+                       H270
+                       C290 94, 305 102, 310 118"
+                    fill="none"
+                    stroke="url(#tankGrad)"
+                    stroke-width="3"
+                    opacity="0.85"/>
+            </g>
+
+            <!-- Turret + Barrel -->
+            <g id="turretRig" class="turretRig" transform="translate(210 94)">
+              <path d="M-70 10
+                       C-70 -25, -35 -45, 0 -45
+                       C35 -45, 70 -25, 70 10
+                       C70 32, 50 48, 25 48
+                       H-25
+                       C-50 48, -70 32, -70 10 Z"
+                    fill="rgba(10,18,48,0.88)"
+                    stroke="rgba(255,255,255,0.18)"
+                    filter="url(#softGlow)"/>
+
+              <path d="M-60 8
+                       C-55 -18, -30 -34, 0 -34
+                       C30 -34, 55 -18, 60 8"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.18)"
+                    stroke-width="2"
+                    opacity="0.9"/>
+
+              <g id="cannon" transform="translate(0,0)">
+                <rect x="10" y="-8" width="165" height="16" rx="8"
+                      fill="url(#tankGrad)" stroke="rgba(255,255,255,0.18)" filter="url(#softGlow)"/>
+                <rect x="35" y="-6" width="60" height="12" rx="6"
+                      fill="rgba(0,0,0,0.18)"/>
+                <!-- muzzle -->
+                <circle id="muzzle" cx="178" cy="0" r="12" fill="rgba(255,255,255,0.9)" opacity="0.25"/>
+                <circle cx="178" cy="0" r="8"  fill="rgba(55,243,255,0.95)" opacity="0.85" filter="url(#softGlow)"/>
+
+                <!-- muzzle flash -->
+                <g id="muzzleFlash" opacity="0">
+                  <circle cx="178" cy="0" r="18" fill="rgba(255,255,255,0.95)" opacity="0.35"/>
+                  <circle cx="178" cy="0" r="12" fill="rgba(255,204,51,0.95)" opacity="0.55"/>
+                  <circle cx="178" cy="0" r="7"  fill="rgba(255,77,109,0.95)" opacity="0.45"/>
+                  <g stroke="rgba(255,255,255,0.9)" stroke-width="3" stroke-linecap="round">
+                    <line x1="178" y1="0" x2="204" y2="0"/>
+                    <line x1="178" y1="0" x2="198" y2="-14"/>
+                    <line x1="178" y1="0" x2="198" y2="14"/>
+                    <line x1="178" y1="0" x2="194" y2="-24"/>
+                    <line x1="178" y1="0" x2="194" y2="24"/>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </svg>
         </div>
       </div>
     </div>
@@ -354,7 +532,7 @@
 
 <script>
 /* =========================
-   Chapter 2 Question Bank (from your PDF)
+   Chapter 2 Question Bank
    ========================= */
 const questionBank = [
   {
@@ -590,9 +768,9 @@ const questionBank = [
 const config = {
   baseLives: 3,
   levelRules: [
-    { level: 1, time: 20, speed: 0.85 },
-    { level: 2, time: 15, speed: 1.15 },
-    { level: 3, time: 12, speed: 1.45 }
+    { level: 1, time: 20, speed: 0.90 },
+    { level: 2, time: 15, speed: 1.20 },
+    { level: 3, time: 12, speed: 1.50 }
   ],
   pointsCorrect: 10,
   pointsWrong: -2,
@@ -621,8 +799,13 @@ let state = {
 
 const el = (id) => document.getElementById(id);
 const arena = el("arena");
-const barrel = el("barrel");
 const beam = el("beam");
+const popup = el("popup");
+const gamePanel = el("gamePanel");
+
+const turretRig = document.getElementById("turretRig");
+const muzzleNode = document.getElementById("muzzle");
+const muzzleFlash = document.getElementById("muzzleFlash");
 
 function uuid() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
@@ -685,6 +868,21 @@ function neutralFeedback(text){
   fb.textContent = text || "";
 }
 
+function showPopup(isCorrect){
+  popup.classList.remove("show","correct","wrong");
+  popup.textContent = isCorrect ? "Correct!" : "Wrong!";
+  popup.classList.add(isCorrect ? "correct" : "wrong");
+  // reflow
+  void popup.offsetWidth;
+  popup.classList.add("show");
+}
+
+function shakeSmall(){
+  gamePanel.classList.remove("shake");
+  void gamePanel.offsetWidth;
+  gamePanel.classList.add("shake");
+}
+
 function clearTargets(){
   state.targets.forEach(t => t.el.remove());
   state.targets = [];
@@ -705,7 +903,7 @@ function spawnTargets(question){
     t.textContent = opts[i].text;
 
     const x = 14 + Math.random() * (W - 240);
-    const y = 18 + Math.random() * (H - 220); // keep space for tank at bottom
+    const y = 18 + Math.random() * (H - 250); // keep space for tank bottom
 
     const vx = (Math.random() < 0.5 ? -1 : 1) * (0.75 + Math.random()*0.95) * rule.speed;
     const vy = (Math.random() < 0.5 ? -1 : 1) * (0.65 + Math.random()*0.90) * rule.speed;
@@ -742,7 +940,7 @@ function animateTargets(){
     if (t.x <= 8) { t.x = 8; t.vx *= -1; }
     if (t.x + rectW >= W - 8) { t.x = W - rectW - 8; t.vx *= -1; }
     if (t.y <= 8) { t.y = 8; t.vy *= -1; }
-    if (t.y + rectH >= H - 120) { t.y = H - rectH - 120; t.vy *= -1; } // avoid tank region
+    if (t.y + rectH >= H - 140) { t.y = H - rectH - 140; t.vy *= -1; }
 
     t.el.style.left = t.x + "px";
     t.el.style.top = t.y + "px";
@@ -773,7 +971,6 @@ function showQuestion(){
   setHUD();
 
   neutralFeedback("Tap the correct bright option bubble.");
-
   spawnTargets(q);
   startTimer();
 }
@@ -809,27 +1006,28 @@ function recordLog({qid, chosen, isCorrect, timeTaken, level}){
   });
 }
 
-function barrelPointToTarget(targetEl){
+/* Aim turret to target */
+function aimTurretToTarget(targetEl){
   const arenaRect = arena.getBoundingClientRect();
-  const barrelRect = barrel.getBoundingClientRect();
   const tRect = targetEl.getBoundingClientRect();
-
-  // muzzle point (approx)
-  const muzzleX = (barrelRect.left - arenaRect.left) + barrelRect.width - 4;
-  const muzzleY = (barrelRect.top - arenaRect.top) + barrelRect.height/2;
 
   const targetX = (tRect.left - arenaRect.left) + tRect.width/2;
   const targetY = (tRect.top - arenaRect.top) + tRect.height/2;
+
+  const muzzleRect = muzzleNode.getBoundingClientRect();
+  const muzzleX = (muzzleRect.left - arenaRect.left) + muzzleRect.width/2;
+  const muzzleY = (muzzleRect.top - arenaRect.top) + muzzleRect.height/2;
 
   const dx = targetX - muzzleX;
   const dy = targetY - muzzleY;
   const angle = Math.atan2(dy, dx) * (180/Math.PI);
 
-  barrel.style.transform = `translateX(-10px) rotate(${angle}deg)`;
+  turretRig.style.transform = `translate(210px, 94px) rotate(${angle}deg)`;
 
   return { muzzleX, muzzleY, targetX, targetY, angle };
 }
 
+/* Fire beam */
 function fireBeam(fromTo){
   const { muzzleX, muzzleY, targetX, targetY, angle } = fromTo;
   const dx = targetX - muzzleX;
@@ -841,9 +1039,67 @@ function fireBeam(fromTo){
   beam.style.width = dist + "px";
   beam.style.transform = `rotate(${angle}deg)`;
   beam.classList.remove("show");
-  // reflow
   void beam.offsetWidth;
   beam.classList.add("show");
+}
+
+/* Muzzle flash */
+function triggerMuzzleFlash(){
+  if (!muzzleFlash) return;
+  muzzleFlash.classList.remove("flash");
+  void muzzleFlash.getBBox();
+  muzzleFlash.classList.add("flash");
+}
+
+/* Target pop */
+function targetHitPop(targetEl){
+  targetEl.classList.remove("hit");
+  void targetEl.offsetWidth;
+  targetEl.classList.add("hit");
+}
+
+/* Particles */
+function spawnHitParticles(targetEl, ok){
+  const arenaRect = arena.getBoundingClientRect();
+  const tRect = targetEl.getBoundingClientRect();
+  const ox = (tRect.left - arenaRect.left) + tRect.width/2;
+  const oy = (tRect.top - arenaRect.top) + tRect.height/2;
+
+  const count = 8;
+  for (let i = 0; i < count; i++){
+    const p = document.createElement("div");
+    p.className = "particles";
+
+    const color = ok
+      ? (Math.random() < 0.35 ? "rgba(255,255,255,0.95)" : "rgba(40,255,145,0.95)")
+      : (Math.random() < 0.35 ? "rgba(255,255,255,0.95)" : "rgba(255,77,109,0.95)");
+    p.style.background = color;
+
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 26 + Math.random() * 26;
+    const dx = Math.cos(ang) * dist;
+    const dy = Math.sin(ang) * dist;
+
+    p.style.setProperty("--dx", dx.toFixed(1) + "px");
+    p.style.setProperty("--dy", dy.toFixed(1) + "px");
+
+    p.style.left = (ox - 5) + "px";
+    p.style.top  = (oy - 5) + "px";
+
+    arena.appendChild(p);
+    p.addEventListener("animationend", () => p.remove());
+  }
+}
+
+function pulseTarget(elm, ok){
+  elm.style.transform = "scale(1.08)";
+  elm.style.filter = ok ? "drop-shadow(0 0 16px rgba(40,255,145,0.65))" : "drop-shadow(0 0 16px rgba(255,77,109,0.75))";
+  elm.style.borderColor = ok ? "rgba(40,255,145,0.65)" : "rgba(255,77,109,0.75)";
+  setTimeout(() => {
+    elm.style.transform = "scale(1)";
+    elm.style.filter = "none";
+    elm.style.borderColor = "rgba(255,255,255,0.18)";
+  }, 220);
 }
 
 function handleShot(targetObj){
@@ -859,15 +1115,29 @@ function handleShot(targetObj){
   const rule = getLevelRule(state.level);
   const timeTaken = rule.time - state.timer;
 
-  // Aim barrel + beam
-  const fromTo = barrelPointToTarget(targetObj.el);
+  // Aim + fire effects
+  const fromTo = aimTurretToTarget(targetObj.el);
   fireBeam(fromTo);
+
+  // recoil
+  turretRig.classList.remove("recoil");
+  void turretRig.offsetWidth;
+  turretRig.classList.add("recoil");
+
+  // muzzle flash
+  triggerMuzzleFlash();
+
+  // popup
+  showPopup(isCorrect);
 
   recordLog({ qid:q.qid, chosen: chosenText, isCorrect, timeTaken, level: state.level });
 
   if (isCorrect){
     state.score += config.pointsCorrect;
     setFeedback(true, q.feedbackCorrect || "Correct.");
+
+    targetHitPop(targetObj.el);
+    spawnHitParticles(targetObj.el, true);
     pulseTarget(targetObj.el, true);
 
     const correctCount = state.logs.filter(x => x.is_correct === 1).length;
@@ -877,7 +1147,14 @@ function handleShot(targetObj){
   } else {
     state.score += config.pointsWrong;
     if (config.penaltyLifeOnWrong) state.lives -= 1;
+
     setFeedback(false, q.feedbackWrong || "Incorrect.");
+
+    // shake on wrong
+    shakeSmall();
+
+    targetHitPop(targetObj.el);
+    spawnHitParticles(targetObj.el, false);
     pulseTarget(targetObj.el, false);
 
     if (state.lives <= 0){
@@ -890,17 +1167,6 @@ function handleShot(targetObj){
 
   if (state.score < 0) state.score = 0;
   setHUD();
-}
-
-function pulseTarget(elm, ok){
-  elm.style.transform = "scale(1.08)";
-  elm.style.filter = ok ? "drop-shadow(0 0 16px rgba(40,255,145,0.65))" : "drop-shadow(0 0 16px rgba(255,77,109,0.75))";
-  elm.style.borderColor = ok ? "rgba(40,255,145,0.65)" : "rgba(255,77,109,0.75)";
-  setTimeout(() => {
-    elm.style.transform = "scale(1)";
-    elm.style.filter = "none";
-    elm.style.borderColor = "rgba(255,255,255,0.18)";
-  }, 220);
 }
 
 function handleTimeout(){
@@ -921,6 +1187,9 @@ function handleTimeout(){
 
   if (config.penaltyLifeOnTimeout) state.lives -= 1;
   setFeedback(false, "Time up. Moving to next question.");
+
+  showPopup(false);
+  shakeSmall();
 
   if (state.lives <= 0){
     state.lives = 0;
@@ -985,6 +1254,8 @@ function resetGame(){
   badge.className = "badge";
   badge.textContent = "Feedback";
   el("feedbackText").textContent = "Feedback will appear here after each attempt.";
+  popup.className = "popup";
+  popup.textContent = "";
   setHUD();
 }
 
@@ -1045,21 +1316,21 @@ function skipQuestion(){
   nextQuestionAfter(450);
 }
 
-/* Update barrel aim while moving pointer (nice feel) */
+/* Live aim on pointer move (nice feel) */
 function liveAim(){
   arena.addEventListener("pointermove", (e) => {
     if (!state.startedAt) return;
     const arenaRect = arena.getBoundingClientRect();
-    const barrelRect = barrel.getBoundingClientRect();
+    const muzzleRect = muzzleNode.getBoundingClientRect();
 
-    const muzzleX = (barrelRect.left - arenaRect.left) + barrelRect.width - 4;
-    const muzzleY = (barrelRect.top - arenaRect.top) + barrelRect.height/2;
+    const muzzleX = (muzzleRect.left - arenaRect.left) + muzzleRect.width/2;
+    const muzzleY = (muzzleRect.top - arenaRect.top) + muzzleRect.height/2;
 
     const px = e.clientX - arenaRect.left;
     const py = e.clientY - arenaRect.top;
 
     const angle = Math.atan2(py - muzzleY, px - muzzleX) * (180/Math.PI);
-    barrel.style.transform = `translateX(-10px) rotate(${angle}deg)`;
+    turretRig.style.transform = `translate(210px, 94px) rotate(${angle}deg)`;
   });
 }
 
